@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>종소리 한 번 · 틈</title>
+<meta name="description" content="이 소리가 끝날 때까지만 같이 있어요. 종이 한 번 울리고, 사라져요.">
+<meta name="theme-color" content="#0E0F12">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="틈">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="종소리 한 번 · 틈">
+<meta property="og:description" content="종이 한 번 울려요. 소리가 사라졌다고 느낀 순간 화면을 한 번 건드려요.">
+<meta property="og:url" content="https://kjessie00.github.io/teum-site/bell.html">
+<meta property="og:image" content="https://kjessie00.github.io/teum-site/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="어둠 속에 가운데가 갈라진 둥근 빛이 있고, 둘레의 고리가 점점 흐려진다.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kjessie00.github.io/teum-site/bell.html">
+<link rel="icon" href="favicon.png">
+<style>
+/* 색은 앱의 src/lib/theme.ts와 같다. 앱처럼 늘 어둡다. */
+:root { color-scheme: dark; --bg: #0E0F12; --surface: #17191E; --line: #262A31; --text: #ECE9E2; --dim: #8E9099; --accent: #D9B88F; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  color: var(--text); font: 1.125rem/1.62 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 27.5rem; margin: 0 auto; padding: 2.5rem 1.5rem; }
+h1, h2 { margin: 0 0 .75rem; font-size: 1.75rem; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; outline: none; }
+p { margin: 0; text-wrap: pretty; }
+.small { margin-top: 1rem; color: var(--dim); font-size: .9375rem; line-height: 1.6; }
+
+/* 앱 아이콘과 같은 모양. 틈은 바탕색 띠이고, 결과 화면에서 이 띠가 열린다. */
+.mark { position: relative; width: 5.5rem; height: 5.5rem; margin: 0 0 2.25rem; border-radius: 50%; background: linear-gradient(#ECD6B4, #C99A7A); forced-color-adjust: none; }
+.gap { position: absolute; inset: -1px 43.5%; background: var(--bg); }
+
+.actions { display: flex; flex-direction: column; gap: .625rem; margin-top: 2rem; }
+.btn {
+  appearance: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.25rem; margin: 0; padding: .75rem 1.25rem;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.btn:active { opacity: .55; }
+#stores:not([hidden]) + .actions { margin-top: .625rem; }
+.actions .small { margin: 0; text-align: center; }
+.text { appearance: none; align-self: center; min-height: 2.75rem; padding: .5rem .75rem; border: 0; background: none; color: var(--dim); font: inherit; font-size: .9375rem; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
+h1:focus-visible, h2:focus-visible { outline: none; }
+@media (hover: hover) { .btn:hover { filter: brightness(1.1); } .text:hover, footer a:hover { color: var(--text); } }
+
+footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.25rem; padding: 0 1.5rem 1rem; font-size: .875rem; }
+footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--dim); text-decoration: none; }
+
+/* 울리는 동안: 글자도 시계도 없는 어둠. 구석의 ×만 남는다. */
+main[inert], footer[inert] { opacity: 0; transition: opacity .3s; }
+#run { position: fixed; inset: 0; background: #000; animation: appear 1s ease-out; }
+#surface { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: default; display: flex; align-items: center; justify-content: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#surface:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #55586280; border-radius: 0; }
+#stop { position: absolute; top: calc(env(safe-area-inset-top) + 6px); right: calc(env(safe-area-inset-right) + 10px); width: 48px; height: 48px; border: 0; padding: 0; background: none; color: var(--dim); font: 300 28px/48px -apple-system, system-ui, sans-serif; opacity: .85; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* 종이 1.5초 넘게 늦을 때만 떠오르고, 울리기 시작하면 사라진다. */
+#wait { position: absolute; inset: auto 1.5rem 22%; text-align: center; color: var(--dim); font-size: .9375rem; pointer-events: none; animation: later 1s 1.5s ease-out both; }
+#light { width: min(52vmin, 17rem); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ECD6B4, #C99A7A); box-shadow: 0 0 6rem 1rem #D9B88F59; opacity: 0; forced-color-adjust: none; }
+
+@keyframes appear { from { opacity: 0; } }
+@keyframes open { from { transform: scaleX(0); } }
+@keyframes later { from { opacity: 0; visibility: hidden; } }
+/* 결과는 한 줄, 틈, 설명과 단추와 바닥글 순서로 떠오른다. 떠오르기 전의 단추와 링크는 눌리지 않는다. */
+#line { animation: appear 1.2s ease-out both; }
+#result .gap { animation: open 1.6s .5s cubic-bezier(.3, 0, .1, 1) both; }
+#rest, footer.late { animation: later 1s 1.3s ease-out both; }
+#result.early .gap { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  #run, #line, #result .gap { animation: none; }
+  main[inert], footer[inert] { transition: none; }
+  #rest, footer.late { animation-duration: 1ms; animation-delay: .4s; }
+  #wait { animation-duration: 1ms; }
+}
+</style>
+</head>
+<body>
+<main>
+<section id="intro" aria-labelledby="title">
+<div class="mark" aria-hidden="true"><i class="gap"></i></div>
+<h1 id="title">종소리 한 번</h1>
+<div aria-live="polite">
+<p id="how">종이 한 번 울려요. 눈을 감고 소리를 끝까지 따라가다, 완전히 사라졌다고 느낀 순간 화면을 한 번 건드려요.</p>
+<p class="small" id="tip">기기 소리를 켜 두어야 들려요. 아이폰은 무음 모드여도 소리가 날 수 있어요.</p>
+</div>
+<noscript>
+<style>#intro .actions, #how, #tip { display: none; }</style>
+<p>종을 한 번 울리고, 소리가 완전히 사라질 때까지 들어 보세요.</p>
+<p class="small"><audio controls src="bell.mp3"></audio></p>
+<p class="small"><a style="color: inherit" href="https://play.google.com/store/apps/details?id=com.kurios.teum&amp;utm_source=teum-site&amp;utm_campaign=bell">Google Play에서 틈 보기</a></p>
+</noscript>
+<div class="actions">
+<button class="btn main" id="start" type="button">종 울리기</button>
+<button class="text" id="swap" type="button">소리 대신 빛으로 하기</button>
+</div>
+</section>
+
+<section id="result" aria-labelledby="line" hidden>
+<div class="mark" id="mark" aria-hidden="true"><i class="gap"></i></div>
+<h2 id="line" tabindex="-1"></h2>
+<div id="rest">
+<p id="more"></p>
+<p class="small" id="note"></p>
+<div id="stores">
+<p class="small">틈은 이렇게 짧은 연습 열 가지가 든 앱이에요. 광고도 가입도 구독도 없어요.</p>
+<div class="actions">
+<a class="btn main" href="https://play.google.com/store/apps/details?id=com.kurios.teum&amp;utm_source=teum-site&amp;utm_campaign=bell">Google Play에서 틈 받기</a>
+<a class="btn main" href="https://apps.apple.com/kr/app/id6851153873" data-app-store="open" hidden>App Store에서 틈 받기</a>
+<p class="small" data-app-store="soon">아이폰 앱은 아직 준비 중이에요.</p>
+</div>
+</div>
+<div class="actions">
+<button class="btn" id="again" type="button">한 번 더</button>
+<button class="text" id="other" type="button"></button>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<a href="./">틈 TEUM</a>
+<a href="privacy.html">개인정보 처리방침</a>
+</footer>
+
+<div id="run" hidden>
+<button id="surface" type="button"><span id="light" hidden></span></button>
+<p id="wait" role="status" hidden>종을 불러오고 있어요</p>
+<button id="stop" type="button" aria-label="그만두기">×</button>
+</div>
+<audio id="bell" src="bell.mp3" preload="auto"></audio>
+
+<script>
+// 규칙은 앱의 '소리가 끝나는 곳'과 같다. 점수도 횟수도 없고, 무엇도 저장하거나 보내지 않는다.
+const FADE_MS = 4650;   // 앱 src/lib/bell.ts의 BELL_FADE_MS. 폰 스피커에서 종소리가 들리지 않게 되는 때. 빛도 이때 꺼진다.
+const EDGE_MS = 1000;   // 앱과 같다. 이보다 더 일찍 건드리면 아직 남아 있었다고 알려 준다.
+const MAX_MS = 45000;   // 앱과 같다. 이때까지 조작이 없으면 들렸는지 묻는다.
+const SLIP_MS = 600;    // 시작 단추를 두 번 누른 손은 세지 않는다.
+const LOAD_MS = 8000;   // 이때까지 소리가 나지 않으면 울리지 못한 것으로 본다.
+
+const WORDS = {
+  sound: {
+    title: '종소리 한 번',
+    how: '종이 한 번 울려요. 눈을 감고 소리를 끝까지 따라가다, 완전히 사라졌다고 느낀 순간 화면을 한 번 건드려요.',
+    tip: '기기 소리를 켜 두어야 들려요. 아이폰은 무음 모드여도 소리가 날 수 있어요.',
+    start: '종 울리기',
+    swap: '소리 대신 빛으로 하기',
+    surface: '소리가 사라지면 누르기',
+    early: ['아직 소리가 남아 있었어요.', '끝은 생각보다 멀리 있어요.'],
+    edge: ['방금 그게 틈이에요.', '소리가 사라지는 바로 그 자리에서 건드렸어요.'],
+    after: ['방금 그게 틈이에요.', '소리가 사라진 뒤의 고요를 듣고 있었어요.'],
+    note: '소리가 끝나는 곳은 스피커와 방마다 달라요. 맞고 틀림은 없어요.',
+    none: ['소리가 들렸나요?', '들리지 않았다면 기기 소리를 키워 주세요. 빛으로 해 볼 수도 있어요.'],
+    failed: ['종을 제대로 울리지 못했어요.', '소리가 도중에 멈췄거나 인터넷 연결이 느리면 그럴 수 있어요. 다시 해 보거나, 빛으로 해 볼 수 있어요.'],
+  },
+  light: {
+    title: '빛 한 번',
+    how: '빛이 한 번 켜져요. 천천히 어두워지는 빛을 끝까지 바라보다, 완전히 사라졌다고 느낀 순간 화면을 한 번 건드려요.',
+    tip: '소리는 나지 않아요. 화면이 너무 어두우면 밝기를 올려 주세요.',
+    start: '빛 켜기',
+    swap: '종소리로 하기',
+    surface: '빛이 사라지면 누르기',
+    early: ['아직 빛이 남아 있었어요.', '끝은 생각보다 멀리 있어요.'],
+    edge: ['방금 그게 틈이에요.', '빛이 사라지는 바로 그 자리에서 건드렸어요.'],
+    after: ['방금 그게 틈이에요.', '빛이 사라진 뒤의 어둠에 머물고 있었어요.'],
+    note: '빛이 끝나는 곳은 화면과 방마다 달라요. 맞고 틀림은 없어요.',
+    none: ['빛이 보였나요?', '보이지 않았다면 화면 밝기를 올려 주세요. 종소리로 해 볼 수도 있어요.'],
+  },
+};
+
+const $ = (id) => document.getElementById(id);
+const bell = $('bell');
+let mode = 'sound';
+let began = null; // 소리나 빛이 실제로 시작된 때. 그 전의 손길은 세지 않는다.
+let timer = 0;
+let fading = null;
+let stuck = false; // 종소리를 받다가 소식이 끊겼다. 오류 없이 멎은 연결은 이것으로만 안다.
+
+function setMode(next) {
+  mode = next;
+  const w = WORDS[mode];
+  $('title').textContent = w.title;
+  $('how').textContent = w.how;
+  $('tip').textContent = w.tip;
+  $('start').textContent = w.start;
+  $('swap').textContent = w.swap;
+}
+
+function run() {
+  bell.pause();
+  began = null;
+  $('surface').setAttribute('aria-label', WORDS[mode].surface);
+  $('light').hidden = mode !== 'light';
+  $('wait').hidden = mode !== 'sound';
+  $('run').hidden = false;
+  document.querySelector('main').inert = document.querySelector('footer').inert = true;
+  $('surface').focus({ preventScroll: true });
+  if (mode === 'light') {
+    begin();
+    // 종의 여운처럼 처음엔 빠르게, 뒤로 갈수록 천천히 옅어진다. FADE_MS에 꼭 0이 되어야 결과의 말이 눈에 보인 것과 맞는다.
+    const curve = Array.from({ length: 41 }, (_, i) => ({ opacity: (Math.exp(-i / 10) - Math.exp(-4)) / (1 - Math.exp(-4)) }));
+    fading = $('light').animate([{ opacity: 0 }, ...curve.map((k, i) => ({ ...k, offset: 0.04 + (0.96 * i) / 40 }))], { duration: FADE_MS });
+    return;
+  }
+  // 누른 손길 안에서 바로 튼다. iOS 사파리는 이때만 소리를 허락한다.
+  // 앞에서 불러오지 못했거나, 틀 만큼 받기 전에 멎었으면 새로 받는다. 느려도 받고 있는 것은 끊지 않는다.
+  if (bell.error || (stuck && bell.readyState === 0)) {
+    stuck = false;
+    bell.load();
+  } else bell.currentTime = 0;
+  timer = setTimeout(() => finish('failed'), LOAD_MS);
+  bell.play().catch((e) => e.name !== 'AbortError' && finish('failed'));
+}
+
+function begin() {
+  if ($('run').hidden || began !== null) return;
+  began = performance.now();
+  $('wait').hidden = true;
+  clearTimeout(timer);
+  timer = setTimeout(() => finish('none'), MAX_MS);
+}
+// 브라우저는 3초쯤 아무것도 오지 않으면 stalled를, 다시 오면 progress를 보낸다.
+bell.addEventListener('stalled', () => { stuck = true; });
+bell.addEventListener('progress', () => { stuck = false; });
+// playing이 아니라 재생 위치로 시작을 안다. 사파리는 연결이 느리면 소리가 나기 몇 초 전에 playing부터 보낸다.
+bell.addEventListener('timeupdate', () => {
+  if (mode !== 'sound' || bell.paused || bell.seeking || !bell.currentTime || began !== null) return;
+  begin();
+  if (began !== null) began -= bell.currentTime * 1000; // 이 소식은 조금 늦게 온다. 이미 울린 만큼 되돌린다.
+});
+// 울리던 종이 연결 때문에 끊기면 소리가 사라진 것으로 세지 않는다. 이미 들리지 않게 된 뒤라면 그대로 둔다.
+bell.addEventListener('waiting', () => {
+  if (mode === 'sound' && began !== null && bell.currentTime * 1000 < FADE_MS) finish('failed');
+});
+// 이어폰을 뽑거나 전화가 와서 밖에서 멈춘 것도 같다. 이 페이지가 멈출 때는 #run을 먼저 닫거나 곧바로 다시 튼다.
+bell.addEventListener('pause', () => {
+  if (mode === 'sound' && began !== null && bell.paused && bell.currentTime * 1000 < FADE_MS) finish('failed');
+});
+
+function leave() {
+  clearTimeout(timer);
+  fading?.cancel();
+  $('run').hidden = true;
+  document.querySelector('main').inert = document.querySelector('footer').inert = false;
+}
+
+/** 건드려도 종은 끊지 않는다. 남은 여운은 결과를 읽는 동안 저절로 사라진다. */
+function touch() {
+  if (began === null) return;
+  const ms = performance.now() - began;
+  if (ms < SLIP_MS) return;
+  const silence = ms - FADE_MS;
+  finish(silence < -EDGE_MS ? 'early' : silence <= EDGE_MS ? 'edge' : 'after');
+}
+
+function finish(kind) {
+  if ($('run').hidden) return;
+  leave();
+  if (kind === 'failed') bell.pause();
+  const w = WORDS[mode];
+  const heard = kind === 'edge' || kind === 'after';
+  $('line').textContent = w[kind][0];
+  $('more').textContent = w[kind][1];
+  $('note').textContent = w.note;
+  $('note').hidden = !heard && kind !== 'early';
+  $('stores').hidden = !heard;
+  $('again').className = heard ? 'btn' : 'btn main';
+  $('other').textContent = w.swap;
+  $('mark').hidden = !heard && kind !== 'early';
+  $('result').className = kind;
+  $('intro').hidden = true;
+  // '한 번 더' 뒤에도 처음부터 다시 떠오르게 한다. 그래야 두 번째 손길이 단추나 바닥글 링크를 누르지 않는다.
+  const footer = document.querySelector('footer');
+  footer.className = '';
+  $('result').hidden = true;
+  void footer.offsetWidth;
+  footer.className = 'late';
+  $('result').hidden = false;
+  scrollTo(0, 0);
+  $('line').focus({ preventScroll: true }); // 화면 읽기가 결과 첫 문장부터 읽는다.
+}
+
+function cancel() {
+  if ($('run').hidden) return;
+  leave();
+  bell.pause();
+  document.querySelector('footer').className = '';
+  $('result').hidden = true;
+  $('intro').hidden = false;
+  $('start').focus();
+}
+
+$('start').addEventListener('click', run);
+$('again').addEventListener('click', run);
+$('swap').addEventListener('click', () => setMode(mode === 'sound' ? 'light' : 'sound'));
+$('other').addEventListener('click', () => {
+  setMode(mode === 'sound' ? 'light' : 'sound');
+  $('result').hidden = true;
+  $('intro').hidden = false;
+  $('title').tabIndex = -1;
+  $('title').focus(); // 바뀐 설명을 처음부터 읽고 시작하게 한다.
+});
+$('surface').addEventListener('click', touch);
+$('stop').addEventListener('click', cancel);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') cancel();
+  // 시작 단추에서 Enter를 누르고 있으면 다음 화면까지 이어 눌리지 않게 한다.
+  if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+});
+addEventListener('pagehide', cancel);
+</script>
+<!-- 스토어 링크만 바꾼다. 이 파일이 늦어도 종은 바로 울리게 맨 뒤에 둔다. -->
+<script src="stores.js"></script>
+</body>
+</html>

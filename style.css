@@ -1,7 +1,7 @@
 :root { color-scheme: dark light; --bg: #0E0F12; --fg: #E9EEF5; --muted: #9AA8BC; --gold: #B9C4D6; }
 @media (prefers-color-scheme: light) { :root { --bg: #F7F5F0; --fg: #1B2433; --muted: #5B6676; --gold: #3E4C63; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.7 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.7 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
 main { max-width: 680px; margin: 0 auto; padding: 40px 22px 80px; }
 .brand { color: var(--gold); font-weight: 700; letter-spacing: .04em; margin: 0 0 24px; }
 .brand a, a { color: var(--gold); }
@@ -11,4 +11,6 @@ h2 { font-size: 1.15rem; margin: 32px 0 6px; }
 dt { font-weight: 700; margin-top: 18px; }
 dd { margin: 4px 0 0; color: var(--muted); }
 hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--muted) 35%, transparent); margin: 48px 0; }
+.links { list-style: none; margin: 20px 0 0; padding: 0; color: var(--muted); }
+.links a { display: inline-block; padding: 8px 0; }
 .todo { background: #c0392b33; border-radius: 4px; padding: 0 4px; }
